@@ -1,0 +1,143 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile for students and admins",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Unique identifier for the user" },
+        "name": { "type": "string", "description": "Full name of the user", "minLength": 2, "maxLength": 100 },
+        "email": { "type": "string", "format": "email" },
+        "phone": { "type": "string", "pattern": "^[0-9]{10,15}$" },
+        "role": { "type": "string", "enum": ["student", "admin"] },
+        "status": { "type": "string", "enum": ["pending", "active"] },
+        "classId": { "type": "string", "description": "ID of the class the student belongs to" }
+      },
+      "required": ["uid", "name", "email", "role", "status"]
+    },
+    "Class": {
+      "title": "Class",
+      "description": "Class information",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "teacherName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "schedule": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "properties": {
+              "day": { "type": "string", "enum": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] },
+              "time": { "type": "string", "pattern": "^([01]?[0-9]|2[0-3]):[0-5][0-9]$" }
+            }
+          }
+        }
+      },
+      "required": ["id", "name", "teacherName"]
+    },
+    "Schedule": {
+      "title": "Schedule",
+      "description": "Individual lesson sessions",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "classId": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "startTime": { "type": "string", "pattern": "^([01]?[0-9]|2[0-3]):[0-5][0-9]$" },
+        "endTime": { "type": "string", "pattern": "^([01]?[0-9]|2[0-3]):[0-5][0-9]$" },
+        "subject": { "type": "string", "maxLength": 100 },
+        "topic": { "type": "string", "maxLength": 500 },
+        "homework": { "type": "string", "maxLength": 2000 },
+        "attachments": { "type": "array", "maxItems": 5, "items": { "type": "string", "format": "uri" } }
+      },
+      "required": ["id", "classId", "date", "subject"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "System notifications",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string", "maxLength": 200 },
+        "content": { "type": "string", "maxLength": 2000 },
+        "type": { "type": "string", "enum": ["important", "normal"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "targetUserId": { "type": "string", "description": "Optional: Specific user ID if not global" }
+      },
+      "required": ["id", "title", "content", "type", "createdAt"]
+    },
+    "Tuition": {
+      "title": "Tuition",
+      "description": "Tuition payment records",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "studentId": { "type": "string" },
+        "week": { "type": "integer", "minimum": 1, "maximum": 53 },
+        "year": { "type": "integer", "minimum": 2024, "maximum": 2100 },
+        "amount": { "type": "number", "minimum": 0 },
+        "status": { "type": "string", "enum": ["unpaid", "pending", "paid"] },
+        "paidAt": { "type": "string", "format": "date-time" },
+        "evidenceUrl": { "type": "string", "format": "uri" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentId", "week", "year", "amount", "status"]
+    },
+    "Attendance": {
+      "title": "Attendance",
+      "description": "Daily attendance records",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "studentId": { "type": "string" },
+        "scheduleId": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "status": { "type": "string", "enum": ["present", "absent", "late"] },
+        "reason": { "type": "string", "maxLength": 500 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentId", "date", "status"]
+    },
+    "Grade": {
+      "title": "Grade",
+      "description": "Student test scores",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "studentId": { "type": "string" },
+        "subject": { "type": "string", "maxLength": 100 },
+        "type": { "type": "string", "enum": ["15p", "1tiet", "thi"] },
+        "score": { "type": "number", "minimum": 0, "maximum": 10 },
+        "date": { "type": "string", "format": "date" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentId", "subject", "type", "score", "date"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Chat messages",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "senderId": { "type": "string" },
+        "receiverId": { "type": "string" },
+        "content": { "type": "string", "maxLength": 5000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "type": { "type": "string", "enum": ["text", "file", "image"] }
+      },
+      "required": ["id", "senderId", "receiverId", "content", "createdAt", "type"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": { "schema": "User", "description": "User profiles" },
+    "/classes/{classId}": { "schema": "Class", "description": "Class definitions" },
+    "/schedules/{scheduleId}": { "schema": "Schedule", "description": "Lesson schedules" },
+    "/notifications/{notifId}": { "schema": "Notification", "description": "System notifications" },
+    "/tuition/{tuitionId}": { "schema": "Tuition", "description": "Tuition records" },
+    "/attendance/{attendanceId}": { "schema": "Attendance", "description": "Attendance records" },
+    "/grades/{gradeId}": { "schema": "Grade", "description": "Student grades" },
+    "/messages/{messageId}": { "schema": "Message", "description": "Chat history" }
+  }
+}

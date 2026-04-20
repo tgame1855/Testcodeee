@@ -1,0 +1,7 @@
+{
+  "name": "Remix: Lớp Học Của Khanh Lê",
+  "description": "Hệ thống quản lý lớp học thêm hiện đại, tự động và chuyên nghiệp.",
+  "requestFramePermissions": [
+    "notifications"
+  ]
+}
